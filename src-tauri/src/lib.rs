@@ -2,6 +2,7 @@ mod boo_http;
 mod cert_verifier;
 mod mdns;
 mod media_proxy;
+mod screen_guard;
 
 use tauri::Manager;
 
@@ -65,6 +66,7 @@ pub fn run() {
             media_proxy::media_proxy_get_info,
             media_proxy::media_proxy_set_active_host,
             media_proxy::media_proxy_clear_active_host,
+            screen_guard::set_content_protection,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -22,6 +22,7 @@ import {connectionManager} from "$lib/model/watcher/ConnectionManager"
 import {newArrivalWatcher} from "$lib/model/watcher/NewArrivalWatcher"
 import {activeHostTracker} from "$lib/model/ActiveHostTracker.svelte"
 import {tauriMediaProxy} from "$lib/tauri/TauriMediaProxy"
+import {screenGuard} from "$lib/tauri/ScreenGuard"
 
 class ViewModel {
   private rawMediaList = $state<IMediaList>(emptyMediaList())
@@ -329,6 +330,8 @@ class ViewModel {
 
           if (await this.boo.setup(hostPort)) {
             const capabilities = this.boo.capabilities
+            // セキュリティ: 認証必須サーバー接続中のみ画面キャプチャ保護を有効化する。
+            launch(() => screenGuard.setSecure(capabilities?.authentication === true))
             connectionManager.start(hostPort, capabilities)
             newArrivalWatcher.start(hostPort, capabilities)
             const playState = settings.getPlayStateOnHost(hostPort)
