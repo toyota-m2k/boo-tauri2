@@ -15,11 +15,11 @@
   "license": "MIT",
   "dependencies": {
     "@tailwindcss/vite": "^4.3.0",
-    "@tauri-apps/api": "^2.11.0",
-    "@tauri-apps/plugin-barcode-scanner": "^2.4.4",
-    "@tauri-apps/plugin-global-shortcut": "^2.3.1",
-    "@tauri-apps/plugin-shell": "^2.3.5",
-    "@tauri-apps/plugin-store": "^2.4.3",
+    "@tauri-apps/api": "^2.12.5",
+    "@tauri-apps/plugin-barcode-scanner": "^2.5.3",
+    "@tauri-apps/plugin-global-shortcut": "^2.4.1",
+    "@tauri-apps/plugin-shell": "^2.6.0",
+    "@tauri-apps/plugin-store": "^2.5.1",
     "sha256-uint8array": "^0.10.7"
   },
   "devDependencies": {
@@ -27,7 +27,7 @@
     "@sveltejs/kit": "^2.60.1",
     "@sveltejs/vite-plugin-svelte": "^7.1.2",
     "@tailwindcss/postcss": "^4.3.0",
-    "@tauri-apps/cli": "^2.11.2",
+    "@tauri-apps/cli": "^2.12.6",
     "autoprefixer": "^10.5.0",
     "postcss": "^8.5.14",
     "sass": "^1.99.0",
