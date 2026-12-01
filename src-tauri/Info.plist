@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  macOS デスクトップ版用の Info.plist 追加分。
+  Tauri がビルド時に生成する Info.plist にマージされる（iOS 用は gen/apple 側を参照）。
+  macOS 15 以降、mdns-sd による UDP マルチキャスト (224.0.0.251:5353) は
+  「ローカルネットワーク」権限が無いと黙って失敗するため、利用目的と Bonjour サービスを宣言する。
+-->
+<plist version="1.0">
+<dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>BooTauri2 needs to access your local network to discover and connect to Boo media servers.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_booapi._tcp</string>
+	</array>
+</dict>
+</plist>

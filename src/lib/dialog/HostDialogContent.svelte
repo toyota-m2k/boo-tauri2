@@ -71,6 +71,8 @@
   }
   function addHost(e:MouseEvent) {
     editHost(e,settings.currentHost, true)
+    // Discovered servers を表示するタイミングで mDNS を再スキャン（許可直後などの取りこぼし対策）
+    hostDiscovery.rescan().catch((err) => logger.error(`mdns rescan failed: ${err}`))
   }
   function endEdit(e:MouseEvent, apply:boolean) {
     stopPropagation(e)
