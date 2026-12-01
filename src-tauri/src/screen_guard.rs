@@ -12,7 +12,7 @@
 //!                      キャプチャ対象から除外する（iOS には FLAG_SECURE 相当が無いための定番手法）
 //! - Linux            : 非対応（no-op）
 
-#[cfg(any(target_os = "macos", target_os = "windows"))]
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "android"))]
 use tauri::Manager;
 
 /// 画面キャプチャ保護の ON/OFF を切り替える。
@@ -34,7 +34,20 @@ pub fn set_content_protection(
 
     #[cfg(target_os = "android")]
     {
-        android::set_secure(enabled)?;
+        // Activity は wry の JniHandle 経由で受け取る。
+        // tauri 2.12 (tao 0.37) では ndk_context::android_context() が返すのは Activity ではなく
+        // Application コンテキストなので、そこから MainActivity のメソッドは呼べない。
+        if let Some(window) = app.get_webview_window("main") {
+            window
+                .with_webview(move |webview| {
+                    webview
+                        .jni_handle()
+                        .exec(move |env, activity, _webview| {
+                            android::set_secure(env, activity, enabled)
+                        });
+                })
+                .map_err(|e| e.to_string())?;
+        }
     }
 
     #[cfg(target_os = "ios")]
@@ -51,25 +64,27 @@ pub fn set_content_protection(
 #[cfg(target_os = "android")]
 mod android {
     use jni::objects::{JObject, JValue};
-    use jni::JavaVM;
+    use jni::JNIEnv;
 
     /// MainActivity#setContentSecure(boolean) を JNI 経由で呼び出す。
+    /// wry の JniHandle::exec から、Activity を受け取って呼ばれる。
     /// 実際の FLAG_SECURE 付与は Kotlin 側で runOnUiThread して行う
     /// （Android では UI スレッドから WindowManager を操作する必要があるため）。
-    pub fn set_secure(enabled: bool) -> Result<(), String> {
-        // wry が起動時に ndk_context へ登録した JavaVM / Activity を利用する。
-        let ctx = ndk_context::android_context();
-        let vm = unsafe { JavaVM::from_raw(ctx.vm().cast()) }.map_err(|e| e.to_string())?;
-        let activity = unsafe { JObject::from_raw(ctx.context().cast()) };
-        let mut env = vm.attach_current_thread().map_err(|e| e.to_string())?;
-        env.call_method(
-            &activity,
+    pub fn set_secure(env: &mut JNIEnv, activity: &JObject, enabled: bool) {
+        if activity.is_null() {
+            eprintln!("screen_guard: activity is not available");
+            return;
+        }
+        if let Err(e) = env.call_method(
+            activity,
             "setContentSecure",
             "(Z)V",
             &[JValue::Bool(enabled as u8)],
-        )
-        .map_err(|e| e.to_string())?;
-        Ok(())
+        ) {
+            // Java 例外を保留したまま native から戻るとプロセスごと落ちるので、必ずクリアする。
+            let _ = env.exception_clear();
+            eprintln!("screen_guard: setContentSecure failed: {}", e);
+        }
     }
 }
 

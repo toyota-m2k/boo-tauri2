@@ -19,3 +19,9 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Rust (screen_guard.rs) から JNI 経由で名前引きされるメソッド。
+# Kotlin 側からは参照されないため、R8 による削除・リネームを防ぐ。
+-keepclassmembers class io.github.toyota32k.bootauri2.app.MainActivity {
+    public void setContentSecure(boolean);
+}
