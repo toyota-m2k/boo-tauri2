@@ -2,7 +2,7 @@ name: bootauri2
 options:
   bundleIdPrefix: io.github.toyota32k.bootauri2.app
   deploymentTarget:
-    iOS: 13.0
+    iOS: 15.0
 fileGroups: [../../src]
 configs:
   debug: debug
@@ -42,7 +42,12 @@ targets:
         LSRequiresIPhoneOS: true
         NSCameraUsageDescription: BooTauri2 needs to use the camera to scan QR codes for pairing with Boo media servers.
         NSLocalNetworkUsageDescription: BooTauri2 needs to access your local network to discover and connect to Boo media servers.
+        NSBonjourServices: [_booapi._tcp]
         UILaunchStoryboardName: LaunchScreen
+        # iOS 27 SDK 以降は UIScene ライフサイクル必須（未採用だと起動直後に UIKit が SIGTRAP で落とす）。
+        # tao は UIApplicationSupportsMultipleScenes=true のときだけ TaoSceneDelegate を使う。
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: true
         UIRequiredDeviceCapabilities: [arm64, metal]
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
